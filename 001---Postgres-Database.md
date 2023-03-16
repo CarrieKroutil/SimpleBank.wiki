@@ -155,3 +155,32 @@ To quit the console, type `\q` + {enter key}.
 Structure: `docker logs <container_name_or_id>
 Example: `docker logs postgres15>
 
+# TablePlus
+
+Use [TablePlus](https://tableplus.com) tool for database management in a GUI.
+
+Create a new PostgreSQL connection with the following settings:
+- Name: <container_name> --> postgres15
+- Host: leave as localhost
+- Port: use default that was mapped in the container, 5432
+- User: <POSTGRES_USER> --> root
+- Password: <POSTGRES_PASSWORD> --> password
+- Database: Same as <POSTGRES_USER> --> root unless specified
+
+Click "Test" and make sure the fields turn green to confirm it is working.
+Click "Connect"
+
+<img width="549" alt="image" src="https://user-images.githubusercontent.com/11277317/225729260-c9899b06-ae47-4e0a-ab8f-291b4b8a94e0.png">
+
+# External Course Videos & Notes
+
+The above notes are my summary while going through the following online content:
+
+- YouTube -
+    - Lecture #1: [Design DB schema and generate SQL code with dbdiagram.io](https://www.youtube.com/watch?v=rx6CPDK_5mU&list=PLy_6D98if3ULEtXtNSY_2qN21VCKgoQAE&index=1)
+        - Documentation: https://dev.to/techschoolguru/design-db-schema-and-generate-sql-code-with-dbdiagram-io-4ko5
+    - Lecture #2: [Install & use Docker + Postgres + TablePlus to create DB schema](https://www.youtube.com/watch?v=Q9ipbLeqmQo&list=PLy_6D98if3ULEtXtNSY_2qN21VCKgoQAE&index=2)
+        - Documentation: https://dev.to/techschoolguru/install-use-docker-postgres-table-plus-to-create-db-schema-44he
+
+- GitHub: https://github.com/techschool/simplebank
+- Udemy: https://www.udemy.com/course/backend-master-class-golang-postgresql-kubernetes/
