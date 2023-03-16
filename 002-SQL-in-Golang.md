@@ -59,6 +59,57 @@ To create two files with the .sql extension stored in the migration directory us
 
 This is a database best practice to have an up and down file to go from old to new and vice versa. 
 
+## Makefile to Automate Steps
+
+Create a `Makefile` at the root of simplebank and add the following code:
+
+```
+postgres:
+	docker run --name postgres15 -e POSTGRES_USER=root -e POSTGRES_PASSWORD=password -p 5432:5432 -d postgres:15-alpine
+
+createdb:
+	docker exec -it postgres15 createdb --username=root --owner=root simple_bank
+
+dropdb:
+	docker exec -it postgres15 dropdb simple_bank
+```
+
+To test it out, in the terminal, run:
+
+- `docker ps -a` to see all containers, running or not
+- `docker stop postgres15` needs to be run if it is still running
+- `docker rm postgress15` to remove the existing postgres15 container
+- `make postgres` to create the container
+- `make createdb` to create the db in the container
+
+Confirm you have an empty database by connecting to it via TablePlus and connect to the "simple_bank" database.
+
+Then run in terminal:
+- `migrate -path db/migration -database "postgresql://root:password@localhost:5432/simple_bank?sslmode=disable" -verbose up`
+    - The driver name `postgresql` used above can be changed to other options found in `migrate -help`
+    - `root:password` used above is the user name and password combo
+    - `localhost:5432` is the address
+    - `simple_bank` is the database name
+    - `sslmode=disabled` the postgres container does not enable SSL by default.
+    - `-verbose` to print verbose logging
+    - `up` argument to tell migrate to run the up script
+
+Refresh (cmd + R) in TablePlus and confirm you now see 4 tables, including "schema_migrations" which tells us the last migration version run and the dirty column tells us if it failed or not. If it failed, you must manually fix the issue before any other migrations can be run.
+
+Update the `Makefile` at the root of simplebank and add the following code:
+
+```
+migrateup:
+	migrate -path db/migration -database "postgresql://root:password@localhost:5432/simple_bank?sslmode=disable" -verbose up
+
+migratedown:
+	migrate -path db/migration -database "postgresql://root:password@localhost:5432/simple_bank?sslmode=disable" -verbose down
+
+.PHONY: postgres createdb dropdb migrateup migratedown
+```
+
+- NOTE: Adding .PHONY to a target will prevent Make from confusing the phony target with a file name. 
+
 # External Course Videos & Notes
 
 The above notes are my summary while going through the following online content:
