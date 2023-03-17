@@ -152,8 +152,8 @@ To quit the console, type `\q` + {enter key}.
 
 ### View Container Logs
 
-Structure: `docker logs <container_name_or_id>
-Example: `docker logs postgres15>
+Structure: `docker logs <container_name_or_id>`
+Example: `docker logs postgres15`
 
 # TablePlus
 
@@ -184,3 +184,6 @@ The above notes are my summary while going through the following online content:
 
 - GitHub: https://github.com/techschool/simplebank
 - Udemy: https://www.udemy.com/course/backend-master-class-golang-postgresql-kubernetes/
+
+---
+**Next Wiki Section** --> [002 SQL in Golang](https://github.com/CarrieKroutil/SimpleBank/wiki/002-SQL-in-Golang)
