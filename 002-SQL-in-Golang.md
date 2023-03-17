@@ -133,10 +133,89 @@ In the simplebank directory in the terminal, run:
 - `sqlc init` to create an empty sqlc.yaml file
 - `code .` to open vscode to this file
 
-Follow the [getting started instructions](https://docs.sqlc.dev/en/stable/tutorials/getting-started-postgresql.html#getting-started-with-postgresql) and update the sqlc.yaml file with [version 2](https://docs.sqlc.dev/en/latest/reference/config.html) settings.
-- `sqlc generate` to generate Go code from the scripts or alternatively, run `make sqlc`.
+Follow the [getting started instructions](https://docs.sqlc.dev/en/stable/tutorials/getting-started-postgresql.html#getting-started-with-postgresql) and update the sqlc.yaml file with [version 2](https://docs.sqlc.dev/en/latest/reference/config.html) settings. Example:
+
+``` yaml
+version: "2"
+sql:
+  - engine: "postgresql"
+    queries: "db/query/"
+    schema: "db/migration/"
+    gen:
+      go: # Addition settings: https://docs.sqlc.dev/en/latest/reference/config.html#go
+        package: "db"
+        out: "db/sqlc" 
+        emit_json_tags: true
+        emit_prepared_queries: false
+        emit_interface: false
+        emit_exact_table_names: false
+```
+
+- Run `sqlc generate` to generate Go code from the scripts or alternatively, run `make sqlc`.
 - View the generated code under sqlc directory now... awesome!
 
+## Go Setup
+
+- In SimpleBank directory, run `go mod init {fullpathreponame}` to create `go.mod` file.
+    - E.g. `go mod init github.com/carriekroutil/simplebank`
+    - NOTE: This will get rid of the errors (red lines) in the db/sqlc/accounts.sql.go file.
+- Run `go mod tidy` to install any dependencies.
+
+# Generate Go CRUD from SQL
+
+Check out the documentation next to each CRUD script to learn more:
+
+``` SQL
+-----------------------------------------------------------------------------------------------------
+-- Learn more: https://docs.sqlc.dev/en/latest/howto/insert.html#returning-columns-from-inserted-rows
+-----------------------------------------------------------------------------------------------------
+-- name: CreateAccount :one
+INSERT INTO accounts (
+  owner, balance, currency
+) VALUES (
+  $1, $2, $3
+)
+RETURNING *;
+
+--------------------------------------------------------------------------------
+-- Learn more: https://docs.sqlc.dev/en/latest/howto/select.html#retrieving-rows
+--------------------------------------------------------------------------------
+-- name: GetAccount :one
+SELECT * FROM accounts
+WHERE id = $1 LIMIT 1;
+
+--------------------------------------------------------------------------------
+-- Learn more: https://docs.sqlc.dev/en/latest/howto/select.html#retrieving-rows
+--------------------------------------------------------------------------------
+-- name: ListAccounts :many
+SELECT * FROM accounts
+ORDER BY id
+LIMIT $1 -- number of rows to retrieve
+OFFSET $2 -- skip this many rows before starting to return the results
+;
+
+------------------------------------------------------------------------------------
+-- Learn more: https://docs.sqlc.dev/en/latest/howto/update.html#multiple-parameters
+------------------------------------------------------------------------------------
+-- name: UpdateAccount :exec
+UPDATE accounts SET balance = $2
+WHERE id = $1;
+
+-- name: UpdateAccountAndReturnRecord :one
+UPDATE accounts SET balance = $2
+WHERE id = $1
+RETURNING *;
+
+
+----------------------------------------------------------------
+-- Learn more: https://docs.sqlc.dev/en/latest/howto/delete.html
+----------------------------------------------------------------
+-- name: DeleteAccount :exec
+DELETE FROM accounts WHERE id = $1;
+
+---
+
+- Run `make sqlc` and view the generated code under sqlc directory... awesome!
 
 # External Course Videos & Notes
 
