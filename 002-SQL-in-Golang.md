@@ -110,6 +110,34 @@ migratedown:
 
 - NOTE: Adding .PHONY to a target will prevent Make from confusing the phony target with a file name. 
 
+# SQL Options Go
+
+1. Straight up SQL scripts --> https://pkg.go.dev/database/sql#DB.QueryContext. Can be error-prone due to it's manual nature.
+2. [GORM](https://gorm.io) - the ORM lib for Go. Can be cumbersome to learn and slow at scale.
+3. [SQLX](https://github.com/jmoiron/sqlx) - quite fast as standard lib and provides useful functions like Select.
+4. ⭐ [SQLC](sqlc.dev) - very fast and easy to use, generates idiomatic code based on configuration, catches SQL query errors before generating codes. Downside is it only fully supports Postgres ATM. MySQL is experimental.
+
+## Install SQLC
+
+Check out the docs - https://docs.sqlc.dev/en/latest and code - https://github.com/kyleconroy/sqlc.
+
+Open [sqlc install docs](https://github.com/kyleconroy/sqlc) and follow instructions: `brew install sqlc`.
+
+Run `sqlc version` and `sqlc help` to see it work!
+
+Great tutorial resource to check out: https://eltonminetto.dev/en/post/2022-10-22-creating-api-using-go-sqlc.
+
+### SQLC SimpleBank Setup
+
+In the simplebank directory in the terminal, run:
+- `sqlc init` to create an empty sqlc.yaml file
+- `code .` to open vscode to this file
+
+Follow the [getting started instructions](https://docs.sqlc.dev/en/stable/tutorials/getting-started-postgresql.html#getting-started-with-postgresql) and update the sqlc.yaml file with [version 2](https://docs.sqlc.dev/en/latest/reference/config.html) settings.
+- `sqlc generate` to generate Go code from the scripts or alternatively, run `make sqlc`.
+- View the generated code under sqlc directory now... awesome!
+
+
 # External Course Videos & Notes
 
 The above notes are my summary while going through the following online content:
