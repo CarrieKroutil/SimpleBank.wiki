@@ -133,7 +133,7 @@ In the simplebank directory in the terminal, run:
 - `sqlc init` to create an empty sqlc.yaml file
 - `code .` to open vscode to this file
 
-Follow the [getting started instructions](https://docs.sqlc.dev/en/stable/tutorials/getting-started-postgresql.html#getting-started-with-postgresql) and update the sqlc.yaml file with [version 2](https://docs.sqlc.dev/en/latest/reference/config.html) settings. Example:
+Follow the [getting started instructions](https://docs.sqlc.dev/en/stable/tutorials/getting-started-postgresql.html#getting-started-with-postgresql) and update the `sqlc.yaml` file with [version 2](https://docs.sqlc.dev/en/latest/reference/config.html) settings. Example:
 
 ``` yaml
 version: "2"
@@ -166,6 +166,7 @@ sql:
 Check out the documentation next to each CRUD script to learn more:
 
 ``` SQL
+
 -----------------------------------------------------------------------------------------------------
 -- Learn more: https://docs.sqlc.dev/en/latest/howto/insert.html#returning-columns-from-inserted-rows
 -----------------------------------------------------------------------------------------------------
@@ -213,9 +214,38 @@ RETURNING *;
 -- name: DeleteAccount :exec
 DELETE FROM accounts WHERE id = $1;
 
----
+```
 
 - Run `make sqlc` and view the generated code under sqlc directory... awesome!
+
+# Unit Testing Go DB CRUD
+
+- In the sqlc directory, create an account_test.go and main_test.go files.
+- Click the "Run test" link above the account_test.go function.
+- To fix the error: cannot connect to db:sql: unknown driver "postgres", we need to install the package:
+    - Browse to https://github.com/lib/pq and get the install script: `go get github.com/lib/pq` to run in terminal.
+- Add an import statement for the `pq` lib to main_test.go and prepend with an `_ ` to tell the go formatter to not remove it given it is not used.
+- Click the "Run test" link again above the account_test.go function and it should now work with output:
+
+```
+Running tool: /usr/local/go/bin/go test -timeout 30s -run ^TestCreateAccount$ github.com/carriekroutil/simplebank/db/sqlc
+
+ok  	github.com/carriekroutil/simplebank/db/sqlc	0.214s
+```
+
+- Run `go mod tidy` and now notice that the `go.mod` file no longer has an _indirect_ postfix for the pq package since it is used now.
+
+
+- Browse to https://github.com/stretchr/testify and get the install script: `go get github.com/stretchr/testify`
+
+Update Makefile to run all the tests along with code coverage, then give `make test` a try:
+
+```
+test:
+	go test -v -cover ./...
+```
+
+---
 
 # External Course Videos & Notes
 
@@ -233,3 +263,5 @@ The above notes are my summary while going through the following online content:
 
 - GitHub: https://github.com/techschool/simplebank
 - Udemy: https://www.udemy.com/course/backend-master-class-golang-postgresql-kubernetes/
+
+---
